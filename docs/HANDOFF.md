@@ -284,3 +284,10 @@ git ls-remote --heads origin step1/dataset-optimization
 **唯一下一步：恢复P3，在独立开发语义下定位并解决生成输出契约问题，然后用不按结果筛选的至少10道中文原问重跑`query_crosslingual.py`并逐条核验引用直接支持；所有失败完整留档，独立人工抽查保持待完成，验收通过前不进入新功能或关闭P4。** 不得放宽冻结引用规则、静默修答案、挑出中间v3的8题冒充10题通过，或继续在未复核probe上挑最优参数并声称泛化。
 
 新目录示例：`outputs/step2-p3-resume-new`。若仅恢复同步：`git push -u origin step2/crosslingual-rag` → `git fetch origin step2/crosslingual-rag` → 比较`git rev-parse HEAD`、`git rev-parse origin/step2/crosslingual-rag`、`git ls-remote --heads origin step2/crosslingual-rag`。
+
+### P3检查点推送已核验（2026-12-01T10:08:09+08:00）
+
+- P3未完成检查点提交：`3218709250e29632d8e3dc20bcb6f80b60fa17e2`，提交时间`2026-12-01T10:06:25+08:00`，已推送`origin/step2/crosslingual-rag`。
+- `git push -u origin step2/crosslingual-rag`和`git fetch origin step2/crosslingual-rag`退出0；`git rev-parse HEAD`、`git rev-parse origin/step2/crosslingual-rag`、`git ls-remote --heads origin step2/crosslingual-rag`均为`3218709250e29632d8e3dc20bcb6f80b60fa17e2`。
+- 本次同步核验文档写入时HEAD/最近实际核验提交为上述完整hash；包含本条的文档提交自身hash提交后用`git rev-parse HEAD`取得并再次推送/核验，不在内容自引用。
+- 当前阶段仍是P3未通过检查点，P4未关闭；唯一下一步沿用上节P3生成输出契约恢复动作。工作区只保留原有未跟踪`install.sh`；没有未推送的失败代码或被丢弃的用户文件。

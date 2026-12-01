@@ -33,4 +33,5 @@
 | 20 | 2026-11-27T11:10:00 | docs(step2): record P2A remote verification | 记录 P2A 提交 `5d89c3c` 已推送且本地 HEAD、跟踪分支与 `ls-remote` 三值一致；登记 STEP2-P2B 为唯一下一步。 | `9c900ee` |
 | 21 | 2026-11-27T11:15:00 | test(step2): compare bilingual MMR and retrieval top-k | 新增双语 MMR/Top-K 评测 CLI、两种 Sim 尺度和 11 档 lambda 配对评测及 bootstrap CI；真实 Qwen3 中英各 40 题运行完成，lambda=1 均与 Top-K 顺序一致；全套测试 194 passed。 | `9a99364` |
 | 22 | 2026-11-27T11:17:00 | docs(step2): record P2B remote verification | 记录 P2B 提交 `9a99364` 推送后本地 HEAD、跟踪分支与 `ls-remote` 三值一致，并确认下一步为 STEP2-P3 中文回答与引用校验。 | `01f23c4` |
-| 23 | 2026-12-01T10:06:25 | checkpoint(STEP2-P3): incomplete - citation gate failed | 新增独立原问Qwen检索/共享MMR/本地Qwen中文生成CLI、确定性逐句引用检查及原文并排输出；上游LFS/Git文件核验与有限重试；全套223项测试通过，英文12题/40题真实回归复现；同10题三次真实生成，当前prompt引用门禁10/10失败，独立人工抽查未完成，停止扩展并记录恢复。未提交模型、索引或outputs。 | 见下 |
+| 23 | 2026-12-01T10:06:25 | checkpoint(STEP2-P3): incomplete - citation gate failed | 新增独立原问Qwen检索/共享MMR/本地Qwen中文生成CLI、确定性逐句引用检查及原文并排输出；上游LFS/Git文件核验与有限重试；全套223项测试通过，英文12题/40题真实回归复现；同10题三次真实生成，当前prompt引用门禁10/10失败，独立人工抽查未完成，停止扩展并记录恢复。未提交模型、索引或outputs。 | `3218709` |
+| 24 | 2026-12-01T10:08:09 | docs(step2): record P3 checkpoint remote verification | 登记P3未通过检查点`3218709`已推送，本地/跟踪/ls-remote三值一致；记录223项测试、英文真实回归、当前引用失败和人工抽查缺口，不标记P3/P4或整体完成。 | 见下 |
