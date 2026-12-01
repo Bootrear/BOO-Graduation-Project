@@ -1,5 +1,7 @@
 # 跨会话交接
 
+当前恢复入口为本文末尾“STEP2-P3 当前唯一交接”；此前章节保留历史状态。
+
 ## 当前仓库状态
 
 - 分支：`step1/dataset-optimization`，远端 `origin/step1/dataset-optimization`。
@@ -233,3 +235,52 @@ git ls-remote --heads origin step1/dataset-optimization
 进入 STEP2-P3：实现独立中文问答 CLI/模块，使用本地 Qwen3 对中文原问题直接检索，不调用翻译器；调用 P2A MMR 选证据；加载本地 pinned Qwen2.5-7B-Instruct 生成中文答案；实现确定性逐句编号/范围/词面弱支持校验。先做纯函数回归与 CLI help，再用至少 10 个中文探针真实端到端运行并记录逐条抽查事实；题集未人工复核的限制必须保留。
 
 更新时间：2026-11-27T11:17:00+08:00（北京时间）。
+
+## STEP2-P3 恢复进行中（2026-12-01T09:30:18+08:00）
+
+- 写入时 HEAD / 最近远端三值核验：`01f23c41ee2b103ece0a4937af5cd94faaf06d1c`；分支 `step2/crosslingual-rag`。
+- 目标：只新增中文原问检索→共享 MMR→本地固定 Qwen2.5-7B 生成→确定性引用检查及专属 CLI，先纯函数回归再真实至少 10 题；不修改 v1/R01 保护资产。
+- 当前实测：RTX 4090 24GB、torch 2.9.1+cu128 / transformers 4.57.1、CUDA 可用、内存 64GiB、磁盘余量 11G；两模型与索引目录在场，仍须本轮上游及加载复验。
+- 保护文件 SHA-256 已保存于忽略的 `outputs/step2-resume-20261201/protected-hashes.json`；`install.sh` 保持原有未跟踪状态。
+- 唯一下一步：实现 P3 新模块/CLI/纯函数回归，完成后真实推理并逐条记账。独立人工抽查未完成，不能由代码或 Codex 原文核对冒充。
+
+## STEP2-P3 当前唯一交接：未通过检查点（2026-12-01T10:05:27+08:00）
+
+此节取代上方历史的“下一步”作为当前恢复入口；此前P0–P2仍按历史事实记录。
+
+### 分支、写入时HEAD及远端
+
+- 当前分支：`step2/crosslingual-rag`，远端：`origin/step2/crosslingual-rag`。
+- 写入时HEAD / 最近实际三值核验提交：`01f23c41ee2b103ece0a4937af5cd94faaf06d1c`（2026-12-01恢复时fetch、HEAD、跟踪分支、ls-remote一致）。本检查点尚未提交；提交后的实际HEAD必须用`git rev-parse HEAD`取得，再推送核验，不自引用。
+
+### 阶段目标与文件
+
+- P3原始目标：原问直接Qwen检索→共享MMR→本地固定Qwen中文生成→确定性引用校验及至少10题事实抽查。**代码/单元/真实模型推理已完成，当前10/10引用门禁失败，独立人工抽查未完成，整体未验收。**
+- 新增：`src/cyber_qa/answering/citations.py`，`generation/__init__.py`、`generation/crosslingual.py`，`pipeline/crosslingual.py`，`scripts/query_crosslingual.py`，`configs/crosslingual-generation.v2.json`，三份对应tests。
+- 修改：`crosslingual_resources.py`及其tests（上游Git blob元数据/至多3次有限重试）；根/docs/scripts/configs/data annotations导航；PROGRESS/HANDOFF/COMMIT_LOG。
+- 文档：`docs/CROSSLINGUAL_RAG.md`包含路线/契约/固定参数/命令/全部运行数字；`docs/STEP2_P3_REVIEW.md`包含10条Codex原文核对，明确不是独立人工审核。
+- `install.sh`仍原有未跟踪；23保护资产hash一致，模型/索引/原始数据/输出/日志未提交，未修改机器网络配置。
+
+### 验证命令与实际结果
+
+- `.venv/bin/python -m pytest -q tests/test_citations.py tests/test_crosslingual_generation.py tests/test_crosslingual_pipeline.py tests/test_crosslingual_resources.py`：最终`36 passed in 2.96s`。
+- `.venv/bin/python -m pytest -q`：最终`223 passed in 6.11s`；`.venv/bin/python -m compileall -q src scripts`、`git diff --check`通过。
+- `check_crosslingual_resources.py`：上游两个revision匹配，全部LFS本地存在且SHA-256/大小匹配；新查询加载核对Qwen3的6个、Qwen2.5的11个运行文件的上游LFS/Git身份。
+- 两模型真实精确state dict加载，5748×1024索引/快照/corpus/tokenizer/revision重新检查通过；本地`server_model_id=null`，没有虚构服务端返回。
+- 新旧9个CLI help均退出0（详见`outputs/step2-resume-20261201/cli-help.json`）。
+- `.venv/bin/python scripts/check_baseline_smoke.py --device cuda --output outputs/step2-resume-20261201/v1-smoke`：退出0，12题+新进程重载passed；支持召回4/12、两策略选中3/12，历史质量限制保持。
+- `.venv/bin/python scripts/eval_probe.py --device cuda --n 20 --out outputs/step2-resume-20261201/v1-probe-N20.json`：退出0，40题，Recall@N=.275、Top-K/MMR Recall@5=.2、0胜0负40平，pool cosine=.8571025692；40题pool/Top-K/MMR顺序与本机历史N20结果逐项一致。
+- `.venv/bin/python scripts/eval_retrieval.py --device cuda --out outputs/step2-resume-20261201/v1-retrieval.json`：退出0，Recall@20/50/100=.275/.4375/.5。
+- P3真实命令（三次同样前10题，完整命令见路线文档）：`query_crosslingual.py --questions data/annotations/probe-v1-zh/qa.v1.zh.jsonl --limit 10 --language zh --index data/processed/crosslingual-index-v2-final --snapshot data/processed/cwe-v1 --model-root models/crosslingual --device cuda --output <新目录>`。
+- `outputs/step2-p3-zh10-20261201`：v2，10条推理完成/引用通过0；数字编号率100%、无引句率16.22%、弱支持12.90%。
+- `outputs/step2-p3-zh10-v3-20261201`：v3，10条推理完成/引用通过8；数字编号率100%、无引句率6.06%、弱支持100%。仍有漏引/长英文引文切句，不是验收通过，不以此替代当前版本。
+- `outputs/step2-p3-zh10-v4-20261201`：上游API TLS EOF，初始化退出1，无推理；修复有限重试后下一次完整运行。
+- **当前源码对应**`outputs/step2-p3-zh10-v4-retry-20261201`：10条推理完成/引用通过0；48句、数字引用32/32范围有效、无有效引用16/48、弱支持3/32，退出1；全部EOS结束。manifest的56份Python源码hash与当前源码一致。
+
+### 阻塞与下一步（唯一）
+
+当前阻塞不是资源：prompt输出没有稳定遵守逐句有效编号/英文原文锚点，且原文核对发现无直接支持的推断、否定与遗漏；独立人工抽查10条未完成。按AGENTS无法完成阶段时停止扩展，保存未完成checkpoint；P4只登记现有文档/英文回归事实，不标完成。
+
+**唯一下一步：恢复P3，在独立开发语义下定位并解决生成输出契约问题，然后用不按结果筛选的至少10道中文原问重跑`query_crosslingual.py`并逐条核验引用直接支持；所有失败完整留档，独立人工抽查保持待完成，验收通过前不进入新功能或关闭P4。** 不得放宽冻结引用规则、静默修答案、挑出中间v3的8题冒充10题通过，或继续在未复核probe上挑最优参数并声称泛化。
+
+新目录示例：`outputs/step2-p3-resume-new`。若仅恢复同步：`git push -u origin step2/crosslingual-rag` → `git fetch origin step2/crosslingual-rag` → 比较`git rev-parse HEAD`、`git rev-parse origin/step2/crosslingual-rag`、`git ls-remote --heads origin step2/crosslingual-rag`。

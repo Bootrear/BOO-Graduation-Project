@@ -1,0 +1,13 @@
+{
+  "version": "crosslingual-generation-v2",
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "max_tokens": 512,
+  "max_input_tokens": 7680,
+  "context_window": 8192,
+  "do_sample": false,
+  "num_beams": 1,
+  "repetition_penalty": 1.0,
+  "top_k": 50,
+  "prompt_version": "cwe-evidence-zh-v4-sentence-atomic"
+}

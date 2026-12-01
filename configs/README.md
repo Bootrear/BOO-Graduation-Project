@@ -10,3 +10,5 @@
 P06 答案跨度规则集中在 `cyber_qa.config.ReaderConfig`，随运行记录序列化：reader-v1 / 64 token / start+end / 起止位置升序同分规则。未改变 baseline-v1 的尺度与输入预算，详见 [Reader](../docs/READER.md)。
 
 固定模型/tokenizer revision 位于 `dpr-models.v1.json`；输入预算位于 `InputBudget`，普通回答规则位于 `AnswerConfig`。全部随运行 JSON 保存，不使用 planning_only 的 baseline.example.json。
+
+STEP2 独立配置：`crosslingual-models.v2.json` 固定两个Qwen revision；`crosslingual-rag.v2.json` 固定检索余弦/MMR规则和untuned λ=.5；`crosslingual-generation.v2.json` 固定本地贪心解码、512-token输出/7680-token输入预算及当前prompt ID。当前P3引用验收失败，详见[路线说明](../docs/CROSSLINGUAL_RAG.md)。它们均不覆盖baseline-v1。

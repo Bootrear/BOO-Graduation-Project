@@ -38,6 +38,17 @@ def test_upstream_revision_mismatch_is_rejected():
         upstream_manifest("Qwen/test", "a" * 40, opener=open_response(api_payload("b" * 40)))
 
 
+def test_transient_upstream_failure_is_retried():
+    calls = []
+    def flaky(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 1:
+            raise OSError("transient TLS EOF")
+        return Response(json.dumps(api_payload()).encode())
+    result = upstream_manifest("Qwen/test", "a" * 40, opener=flaky)
+    assert result["revision"] == "a" * 40 and len(calls) == 2
+
+
 @pytest.mark.parametrize("lfs", [
     {"size": 0, "sha256": "a" * 64},
     {"size": 4, "sha256": "bad"},

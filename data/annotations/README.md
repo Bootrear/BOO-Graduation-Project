@@ -38,3 +38,7 @@ MMR 能否赢 Reader Top-K"，再决定是否值得投入正式 120 题。它 `s
 ## 本次技术冒烟题
 
 `baseline_smoke.v1.json` 保存 12 道来自固定 CWE 4.20 描述字段的英文题与支持原文。Codex 逐条核查，未进行独立人工复核；不属于正式 120 题或开发/测试划分，未用于调参。实际结果与明显质量限制见 [ACCEPTANCE.md](../../docs/ACCEPTANCE.md)。
+
+## STEP2 中文平行稿
+
+[probe-v1-zh](probe-v1-zh/README.md) 从冻结英文40题离线派生中文question，非question标注字段保持原样，机器翻译未经人工复核。该离线组件不进入在线QA链路。P3按文件顺序取前10题真实生成，原始回答、引用检查失败和Codex核对见[路线记录](../../docs/CROSSLINGUAL_RAG.md)及[核对表](../../docs/STEP2_P3_REVIEW.md)；后者不能冒充独立人工抽查，也未将题集改标为human_reviewed。
