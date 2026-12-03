@@ -297,7 +297,7 @@ git ls-remote --heads origin step1/dataset-optimization
 ### 分支、HEAD 与工作区
 
 - 分支：`step2/crosslingual-rag`，跟踪 `origin/step2/crosslingual-rag`。
-- P4文档写入时HEAD/最近已核验提交：`b6b9bc9d9081bd0bf9dc9a4363f5f5b40b138df5`。P4审计提交及其后远端核验结果将在提交后追加；不在文档中自引用。
+- 本次P4核验文档写入时HEAD：`3b044dc2a4b8cdbbf8f8cf80b7435706d3916e2f`；该提交为P4审计提交，且已推送和完成远端三值核验。
 - 开始时工作区有未跟踪的 `D:answers.md` 和受保护的 `install.sh`。二者均未改动、未暂存、未提交。
 
 ### P4完成内容
@@ -315,6 +315,12 @@ git ls-remote --heads origin step1/dataset-optimization
 - 新进程重新加载5748×1024跨语言索引，校验快照、revision、索引文件哈希；加载Qwen3后实际CUDA编码查询，返回1×1024向量，Top-3包含CWE-89 description。
 - 英文12题普通问答及新进程重载通过，支持段入池4/12、两策略选中3/12；40题旧检索 Recall@20/50/100=`.275/.438/.500`；旧筛选评测 Recall@20=`.275`、Top-K/MMR Recall@5均`.200`、40/40平局、池余弦`.857`。这些题集未经人工复核，结果只是探索性诊断。
 - `git diff --check` 通过。真实模型/索引/结果均留在本地忽略目录，没有加入提交。
+
+### P4提交与远端核验
+
+- P4审计提交：`3b044dc2a4b8cdbbf8f8cf80b7435706d3916e2f`，提交说明 `docs(step2): complete P4 delivery audit`。
+- `git push -u origin step2/crosslingual-rag` 与 `git fetch origin step2/crosslingual-rag` 均退出0。随后 `git rev-parse HEAD`、`git rev-parse origin/step2/crosslingual-rag` 和 `git ls-remote --heads origin step2/crosslingual-rag` 均为 `3b044dc2a4b8cdbbf8f8cf80b7435706d3916e2f`。
+- 后续记录此远端核验结果的文档提交哈希，在提交后通过 `git rev-parse HEAD` 获取并再次推送核验；不制造自引用。
 
 ### 状态与唯一下一步
 
