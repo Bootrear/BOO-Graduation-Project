@@ -272,6 +272,12 @@ P3的输出/引用门禁未通过且独立人工抽查未完成；无硬件或�
 
 **P4之后唯一恢复动作**：恢复P3生成输出契约问题；使用不按结果筛选的至少10道中文原问重跑真实链路并逐条检查直接支持，再完成独立人工事实抽查。不得修改冻结引用规则、自动修答案或把中间v3结果充作验收通过。
 
+### STEP2 数据集设计说明与schema样例（2026-12-03）
+
+按现有正式数据目标整理 120 个语义问题对的中英平行数据建议：开发 80 对（内部 train 60、validation 20），冻结 test 40 对；每对中英各一条。新增目录只提供说明和格式样例，不代表正式数据已制作。
+
+新增文件：`data/annotations/formal-crosslingual-v1/README.md` 与 `train.sample.jsonl`、`validation.sample.jsonl`、`test.sample.jsonl`；`data/annotations/README.md` 增加导航。每个样例文件包含一个 en/zh 配对问题；来源内容沿用未复核 probe 草稿，均标记 `sample_only=true`，不能用于训练、调参或报告结果。使用 JSONL 结构检查确认三份文件各有一对中英记录、语言字段/划分正确、reviewer 为空；`git diff --check` 通过。该材料不改变 P3 的待恢复状态或 STEP2 门禁。
+
 ### STEP2 文件变更记录（本阶段）
 
 | 文件 | 用途 |
