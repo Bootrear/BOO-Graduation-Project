@@ -276,7 +276,7 @@ P3的输出/引用门禁未通过且独立人工抽查未完成；无硬件或�
 
 按现有正式数据目标整理 120 个语义问题对的中英平行数据建议：开发 80 对（内部 train 60、validation 20），冻结 test 40 对；每对中英各一条。新增目录只提供说明和格式样例，不代表正式数据已制作。
 
-新增文件：`data/annotations/formal-crosslingual-v1/README.md` 与 `train.sample.jsonl`、`validation.sample.jsonl`、`test.sample.jsonl`；`data/annotations/README.md` 增加导航。每个样例文件包含一个 en/zh 配对问题；来源内容沿用未复核 probe 草稿，均标记 `sample_only=true`，不能用于训练、调参或报告结果。使用 JSONL 结构检查确认三份文件各有一对中英记录、语言字段/划分正确、reviewer 为空；`git diff --check` 通过。该材料不改变 P3 的待恢复状态或 STEP2 门禁。
+新增文件：`data/annotations/formal-crosslingual-v1/README.md` 与 `train.sample.jsonl`、`validation.sample.jsonl`、`test.sample.jsonl`；`data/annotations/README.md` 增加导航。每个样例文件包含一个 en/zh 配对问题；来源内容沿用未复核 probe 草稿，均标记 `sample_only=true`，不能用于训练、调参或报告结果。使用 JSONL 结构检查确认三份文件各有一对中英记录、语言字段/划分正确、reviewer 为空；`git diff --check` 通过。提交`d67016b7b00f73486357a147be0b323a2a03a1f6`已推送且远端三值核验一致。该材料不改变 P3 的待恢复状态或 STEP2 门禁。
 
 ### STEP2 文件变更记录（本阶段）
 

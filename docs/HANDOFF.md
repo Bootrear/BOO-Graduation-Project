@@ -333,4 +333,5 @@ P4交付审计完成。P3仍未通过：当前中文输出版本10/10引用门�
 - 当前项目的正式评测规模沿用既定目标：120个语义问题对，开发80对（train 60 / validation 20），冻结test 40对；每对各一条英文和中文记录。
 - 目录 `data/annotations/formal-crosslingual-v1/` 新增 schema 说明及三份中英配对 `.sample.jsonl`。样例基于未复核 probe 草稿，标记 `sample_only=true`，不构成正式数据。
 - 本补充写入时HEAD为 `241890fc8ca946b2096b45c250f1fa50a8858ab3`。格式检查和 `git diff --check` 通过；没有新增或运行模型评估。
+- 样例文件提交 `d67016b7b00f73486357a147be0b323a2a03a1f6` 已推送；push/fetch后 `git rev-parse HEAD`、`git rev-parse origin/step2/crosslingual-rag`、`git ls-remote --heads origin step2/crosslingual-rag` 三值一致。
 - P3仍是STEP2唯一需要恢复的实施阶段：按前述下一步修复引用/支持门禁并完成人工抽查。
