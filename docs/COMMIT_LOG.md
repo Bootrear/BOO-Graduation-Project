@@ -38,3 +38,4 @@
 | 25 | 2026-12-03T09:44:00+08:00 | docs(step2): complete P4 delivery audit | 更新跨语言路线、README、进度和交接；全套223项通过，固定模型资源与5748×1024索引核验，新进程Qwen3查询及英文12题/40题旧路径回归通过。P3引用门禁失败与STEP2整体验收未通过状态继续保留。 | `3b044dc` |
 | 26 | 2026-12-03T09:58:00+08:00 | docs(step2): add bilingual dataset schema samples | 新增正式评测数据划分建议与中英配对 JSONL 样例；采用120个语义问题对，开发80对、冻结test40；当前不微调，validation可作为开发集子集选用，每对语言1:1。样例复用未复核probe并标记sample_only，不作为正式数据。 | `d67016b` |
 | 27 | 2026-12-03T10:08:00+08:00 | docs(step2): clarify dev and test dataset split | 根据“不做模型微调”的项目范围，将数据集主划分修正为dev80/test40，不再称train；validation保留为可选dev子集。将train样例改名为development并更新说明、HANDOFF和PROGRESS。 | `9bb0079` |
+| 28 | 2026-12-03T10:58:05+08:00 | docs(step2): revise bilingual evaluation dataset plan | 按用户确认更新为dev160/test40及四类题型配额，补充13方向筛选、融合题/拒答标注和评估方案；解释validation样例为旧格式遗留，并将旧120对方案标为历史。 | 见下 |

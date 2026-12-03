@@ -35,7 +35,7 @@
 
 ## 待完成（后续范围，不冒称本轮完成）
 
-- 12题的独立人工复核、正式120题（开发80/冻结测试40）构建、综合问题/答案质量评估。
+- 12题的独立人工复核、正式双语评测集构建（当前方案为200个问题对：dev 160/test 40）、综合问题/答案质量评估。
 - 仅开发集参数调优、回退校准、正式实验；变更尺度须升级配置并重评λ。
 - 增强模式、自动数据更新、Web界面；本轮不自动扩展这些工作。
 
@@ -274,9 +274,11 @@ P3的输出/引用门禁未通过且独立人工抽查未完成；无硬件或�
 
 ### STEP2 数据集设计说明与schema样例（2026-12-03）
 
-按现有正式数据目标整理 120 个语义问题对的中英平行数据建议：开发 80 对、冻结 test 40 对；每对中英各一条。当前使用固定预训练模型、不做微调，因此不需要传统 train 集；validation 仅作为可选的开发集子集。新增目录只提供说明和格式样例，不代表正式数据已制作。
+根据用户确认的选题方案更新评测集规划：dev 160 对、冻结 test 40 对，每对中英各一条；dev细分单方向可回答96、多问题融合32、近域拒答16、远域乱提问16；test细分24/8/4/4。固定预训练模型不微调，也不单独划 validation。新增说明只提供规划和格式样例，不代表正式数据已制作。
 
-新增文件：`data/annotations/formal-crosslingual-v1/README.md` 与 `development.sample.jsonl`、`validation.sample.jsonl`、`test.sample.jsonl`；`data/annotations/README.md` 增加导航。每个样例文件包含一个 en/zh 配对问题；来源内容沿用未复核 probe 草稿，均标记 `sample_only=true`，不能用于训练、调参或报告结果。使用 JSONL 结构检查确认三份文件各有一对中英记录、语言字段/划分正确、reviewer 为空；`git diff --check` 通过。初始样例提交`d67016b7b00f73486357a147be0b323a2a03a1f6`及根据“不做微调”澄清dev/test划分的修正提交`9bb00792d133ab6d4a1fc1afcd786dc1cb2211c6`均已推送且远端三值核验一致；validation仅作为可选dev子集。格式检查确认三份样例各有en/zh配对且split字段正确。该材料不改变 P3 的待恢复状态或 STEP2 门禁。
+更新文件：`data/annotations/formal-crosslingual-v1/README.md` 与 `data/annotations/README.md`。说明正式规划为200个问题对、400条语言记录；列出四类配额、13个来源方向分层抽样、同CWE/相似题分组防泄漏、融合题子问题标注、近域/远域拒答标签和分项评估方法。现有三个 `.sample.jsonl` 仍只是未复核probe格式样例；其中validation文件名仅为旧格式遗留。正式题集尚未创建。运行 `git diff --check`；未运行模型评估。该规划不改变 P3 的待恢复状态或 STEP2 门禁。
+
+文件清单：正式评测集README记录完整配额、题目筛选/标注、双语配对、防泄漏和评估方法；`data/annotations/README.md`更新导航；`docs/PROGRESS.md`和`docs/HANDOFF.md`同步当前方案，并把早期120对说明标为历史。验证为 `git diff --check` 通过；未运行模型评估。实际时间线（Asia/Shanghai）：2026-12-03 10:52–10:58，按用户确认修订文档并核对旧方案/样例文件名的一致性。
 
 ### STEP2 文件变更记录（本阶段）
 
