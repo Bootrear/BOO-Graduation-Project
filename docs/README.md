@@ -6,7 +6,7 @@
 | --- | --- |
 | [完整基线规格](BASELINE_SPEC.md) | 全部原始技术要求、公式、契约及验收边界 |
 | [STEP2 跨语言规格](BASELINE_SPEC_V2.md) | 中英跨语言免翻译路线的公式、字段、边界、门禁与结论口径 |
-| [STEP2 路线与复现](CROSSLINGUAL_RAG.md) | 固定 Qwen 资源、索引/查询/双语评测命令、P3 失败检查点和指标边界 |
+| [STEP2 路线与复现](CROSSLINGUAL_RAG.md) | 固定 Qwen 资源、索引/查询/双语评测命令、P4交付审计、P3失败检查点和指标边界 |
 | [STEP2 十条原文核对](STEP2_P3_REVIEW.md) | Codex 对真实答案/引用的事实核对；不是独立人工抽查 |
 | [实施计划](IMPLEMENTATION_PLAN.md) | P00–P10 小阶段及验证/提交边界 |
 | [进度](PROGRESS.md) | 分开记录实现、验证、进行中、待办及受阻 |

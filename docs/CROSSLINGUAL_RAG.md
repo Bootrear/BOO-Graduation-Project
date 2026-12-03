@@ -1,6 +1,6 @@
 # STEP2 中英跨语言路线与当前验收
 
-当前状态：**P0–P2 已完成探索性验证；P3 已实现并完成真实推理，但引用门禁未通过；整体未验收，P4 未关闭。**
+当前状态：**P0–P2 已完成探索性验证；P3 已实现并完成真实推理，但引用门禁未通过；P4 交付文档与旧路径审计已完成；STEP2 整体验收仍未通过。**
 规格见 [BASELINE_SPEC_V2](BASELINE_SPEC_V2.md)，原始要求见 [theprompt_2](theprompt_2.md)。英文 DPR/Reader 抽取路径继续通过原 CLI 使用。本路线不替代其“答案为原文子串”的结构保证。
 
 ## 准备与建库
@@ -28,7 +28,7 @@
 
 新查询入口每次向 Hugging Face 请求固定 revision 元数据，核对所有 LFS 文件的长度/SHA-256，并用上游 Git blob ID 核对运行配置、tokenizer、词表和权重分片映射。权重不匹配、缺失、模型输出 missing/unexpected keys、索引/语料/revision 不兼容均拒绝加载。元数据网络错误最多尝试 3 次；不接受仅本地自签收据。模型文件通过 `local_files_only=True` 加载，无服务、无凭据。
 
-2026-12-01 实测：RTX 4090 24GB，Python 3.12.11、torch 2.9.1+cu128、transformers 4.57.1。Qwen3 6 个、Qwen2.5 11 个运行文件通过上游 LFS/Git 核对；两个真实模型 state dict 精确加载，索引重新加载通过。无需新增推理依赖，`requirements-inference.txt` 保持冻结。
+2026-12-01 实测：RTX 4090 24GB，Python 3.12.11、torch 2.9.1+cu128、transformers 4.57.1。Qwen3 6 个、Qwen2.5 11 个运行文件通过上游 LFS/Git 核对；两个真实模型 state dict 精确加载，索引重新加载通过。无需新增推理依赖，`requirements-inference.txt` 保持冻结。2026-12-03 P4 复验时，两个固定 revision 的全部本地 LFS 权重文件仍与上游大小和 SHA-256 一致；5748×1024 索引哈希/快照/revision 校验及重载通过，Qwen3 CUDA 查询真实输出 1024 维向量。
 
 ## 查询与输出
 
@@ -97,7 +97,7 @@ P3 本轮真实运行全部使用相同前 10 题 probe-001…010、相同索引
 
 第三行因上游 API TLS EOF 在加载校验前失败，无生成；有限重试后第四行完成真实推理，不能把重试成功当引用验收通过。当前源码对应最后一行，而非表现更好的中间 v3。所有完成推理的题均 EOS 结束，没有用 token 截断掩盖输出失败。v4 的 probe-004/008/010 输出了字面 `[n]`，按 malformed/无有效编号记录；有效编号率的 100% 仅是**数字 citation occurrence** 的范围检查，不能掩盖其它格式失败。
 
-原文核对见 [10 条 Codex 核对记录](STEP2_P3_REVIEW.md)，明确不是用户要求的独立人工抽查。P3 未通过且人工抽查未完成，停止扩展；后续先解决输出约束/直接支持问题并重新真实验收，再关闭 P4。
+原文核对见 [10 条 Codex 核对记录](STEP2_P3_REVIEW.md)，明确不是用户要求的独立人工抽查。P3 未通过且人工抽查未完成。P4 已完成路线文档、导航、资源/索引加载审计和英文旧路径回归；这不会改变 P3 或 STEP2 整体验收状态。后续恢复动作仍是解决输出约束/直接支持问题，并对至少10道中文原问重新做真实验收和独立人工抽查。
 
 ## 可重放评测与恢复
 
@@ -126,4 +126,19 @@ git diff --check
   --device cuda --out outputs/v1-retrieval-new.json
 ```
 
-目前部署/CLI 是可运行的失败检查点，不能标记完整 STEP2 验收通过。弱重合尤其无法评价中英语义蕴含；即便加英文锚点能提高该比率，也不能证明中文陈述受支持。正式 120 题、人工题集复核、开发集参数/提示词确定和独立测试仍在后续范围。
+### STEP2-P4 交付审计（2026-12-03）
+
+本阶段运行记录（RTX 4090/CUDA；运行产物写入被忽略的 `outputs/`）：
+
+- `.venv/bin/python -m pytest -q`：`223 passed in 65.64s`；`.venv/bin/python -m compileall -q src scripts`：退出 0。
+- 本文列出的10个用户入口 `--help` 检查：全部退出 0。仓库脚本目录还包含 `validate_raw_data.py` 数据校验辅助程序，它不是带 `--help` 的 CLI，不属于入口扫描。
+- `.venv/bin/python scripts/check_crosslingual_resources.py --config configs/crosslingual-models.v2.json --model-root models/crosslingual`：退出 0；固定 Qwen3 与 Qwen2.5 revision 身份一致，所有本地权重分片大小/SHA-256 匹配上游。
+- 新进程调用 `load_index` 后实际加载本地 Qwen3 并 CUDA 编码 `What causes SQL injection?`：索引 5748×1024，快照/revision 检查通过，查询向量为 1×1024，前三条为 CWE-943 extended description、CWE-89 description、CWE-89 common consequences。
+- `.venv/bin/python scripts/check_baseline_smoke.py --device cuda --output outputs/p4-final-v1-smoke`：12题普通英文流程及新进程重载均通过；必选支持段入池 4/12，两策略各选中 3/12；不代表语义准确率已校准。
+- `.venv/bin/python scripts/eval_retrieval.py --device cuda --out outputs/p4-final-v1-retrieval.json`：40题真实英文 DPR 检索退出 0，Recall@20/50/100 = `.275/.438/.500`。
+- `.venv/bin/python scripts/eval_probe.py --device cuda --n 20 --out outputs/p4-final-v1-probe-N20.json`：40题真实英文筛选流程退出 0；Recall@20=`.275`，Top-K/MMR Recall@5 均 `.200`，MMR 与 Top-K 平局40/40，平均池余弦 `.857`；与历史指标一致。题集未人工复核，结果仅作探索性诊断。
+- `git diff --check` 通过。`D:answers.md` 和 `install.sh` 是原有未跟踪文件，均保留且未纳入提交。
+
+P4 的文档、导航、复现命令和英文旧路径回归审计完成。P3 引用门禁仍是当前版本10/10失败，独立人工抽查仍未完成；因此只能关闭 P4 交付审计，不能宣布 STEP2 或中文生成链路验收通过。
+
+目前部署/CLI 是可运行的未通过检查点，不能标记完整 STEP2 验收通过。弱重合尤其无法评价中英语义蕴含；即便加英文锚点能提高该比率，也不能证明中文陈述受支持。正式 120 题、人工题集复核、开发集参数/提示词确定和独立测试仍在后续范围。

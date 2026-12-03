@@ -1,7 +1,7 @@
 # 第一阶段基线进度
 
 总体状态：**P00–P10 代码与技术验收完成；答案质量不足、尚未校准。**
-当前阶段：原 P00–P10 / R01 完成；STEP2-P3 为未通过引用门禁的可运行检查点，P4 尚未关闭（见本文 STEP2 节）。
+当前阶段：原 P00–P10 / R01 完成；STEP2-P4 交付审计完成，STEP2-P3 仍为未通过引用门禁的可运行检查点，因此 STEP2 整体验收未通过（见本文 STEP2 节）。
 时间使用 Asia/Shanghai（UTC+08:00）；历史时间不补造。下方时间线中的“未实现/待验证”为该阶段当时状态。
 
 ## 已完成且验证通过
@@ -198,6 +198,7 @@ install.sh未改动/未提交；theprompt.md原始SHA-256仍为80dff079148170ee5
 | P1B 双语检索门禁 | 达到探索性门槛 | 40 组中英对应题真实 Qwen3 检索 N=20/50/100；英文 Recall@N=0.650/0.725/0.8125，均高于 DPR 90%门槛；中英等价性 0.9371；均值两两余弦 0.599–0.636（DPR 对照 0.857）；按工作单可进入 P2，数据仍未人工复核 |
 | P2A 检索相关性 MMR 适配器 | 单元与集成回归通过 | 新增独立 v2 配置/适配器，显式把检索余弦映射到冻结 `PreparedPool` 并调用 `select_mmr()`；新增 7 项适配器测试，覆盖边界、尺度、坏值、lambda=1 和增量/参考逐轮等价 |
 | P2B 双语筛选扫描 | 探索性真实评测完成 | RTX 4090 上真实 Qwen3 对英/中各 40 题直接编码，N=20/K=5，11 个 lambda × 两种 Sim 尺度；完整逐题结果和配对 bootstrap 95% CI 在忽略的 `outputs/crosslingual-mmr-v2/`。lambda=1 两种语言/尺度均与 Top-K 顺序完全一致 |
+| P4 文档/复现与旧路径审计 | 已完成 | 全套223项通过、固定模型权重上游校验、跨语言索引新进程重载和真实Qwen3查询、英文12题冒烟/重载及40题旧评测复跑；结果见P4时间线与路线文档 |
 
 ### 已实现但尚未真实验证
 
@@ -215,7 +216,6 @@ install.sh未改动/未提交；theprompt.md原始SHA-256仍为80dff079148170ee5
 ### 待完成
 
 - STEP2-P3：解决逐句引用、直接支持和英文词面锚点的输出约束问题；重新完成至少10题无筛选真实验收及独立人工事实抽查。不得放宽校验器、自动补引用或选择性汇报中间prompt。
-- STEP2-P4：路线文档/导航和英文v1真实回归已补齐当前事实；等P3门禁通过后才能关闭最终验收，当前未完成。
 
 ### 受阻
 
@@ -242,7 +242,35 @@ P3本轮文件：`answering/citations.py`（确定性规则）、`generation/cro
 
 当前P3版本（v4 prompt）48句、数字引用32/32范围有效；16/48句无有效编号；3/32有引句通过词面弱检查；10/10题status=citation_validation_failed。中间v3的8/10通过不用于覆盖当前失败。原因包括字面[n]、无英文词面重合、未受证据支持的推断/否定和遗漏。详细三次运行及一次TLS失败见路线文档；不计算正式准确率，不称MMR更优，不把Codex核对冒称独立人工审核。
 
-本阶段阻塞是输出/引用门禁未通过及独立人工抽查未完成；无硬件或模型完整性阻塞。按AGENTS无法完成当前阶段时保存checkpoint并停止扩展，P4不关闭。
+P3的输出/引用门禁未通过且独立人工抽查未完成；无硬件或模型完整性阻塞。P4审计本身已关闭，STEP2仍需恢复P3并完成中文真实验收后才能评估整体验收。
+
+### STEP2-P4：文档、旧路径回归与交付审计（2026-12-03）
+
+**状态**：P4交付审计完成；STEP2整体未验收。P3当前prompt的10/10中文回答未通过引用检查，且10条独立人工抽查未完成；P4结果不覆盖这些事实。
+
+**本阶段文件及用途**：
+
+| 文件 | 用途 |
+| --- | --- |
+| `docs/CROSSLINGUAL_RAG.md` | 更新P4最终状态、资源/索引核查和旧英文路径回归实测，列出命令与探索性结果 |
+| `README.md`、`docs/README.md` | 展示P4已完成审计且STEP2整体验收未通过 |
+| `docs/PROGRESS.md`、`docs/HANDOFF.md`、`docs/COMMIT_LOG.md` | 阶段状态、恢复动作、时间线及提交/远端核验记录 |
+
+**验证命令与结果**：
+
+- `.venv/bin/python -m pytest -q`：`223 passed in 65.64s`。
+- `.venv/bin/python -m compileall -q src scripts`：退出0。
+- 10个文档CLI入口的`--help`：全部退出0；通用脚本目录扫描遇到`validate_raw_data.py`，该辅助程序并非CLI，故不纳入入口验收。
+- `.venv/bin/python scripts/check_crosslingual_resources.py --config configs/crosslingual-models.v2.json --model-root models/crosslingual`：退出0；两固定revision身份一致，全部本地LFS权重与上游大小/SHA-256匹配。
+- 新进程加载`crosslingual-index-v2-final`：5748×1024，快照、模型revision、向量/ID/语料哈希检查通过；重新加载Qwen3并做CUDA查询，真实输出1×1024，Top-3含CWE-89 description。
+- `.venv/bin/python scripts/check_baseline_smoke.py --device cuda --output outputs/p4-final-v1-smoke`：12题真实英文普通问答和新进程重载通过；必选支持段入池4/12，Top-K/MMR各选中3/12；无语义准确率/校准声明。
+- `.venv/bin/python scripts/eval_retrieval.py --device cuda --out outputs/p4-final-v1-retrieval.json`：40题退出0，Recall@20/50/100=`.275/.438/.500`。
+- `.venv/bin/python scripts/eval_probe.py --device cuda --n 20 --out outputs/p4-final-v1-probe-N20.json`：40题退出0，Recall@20=`.275`；Top-K/MMR Recall@5均`.200`；平局40/40；池内余弦`.857`。题集未经人工复核，结果仅探索性，历史结论不变。
+- `git diff --check`：通过。结果文件均在忽略的`outputs/`，没有将模型、索引、数据或日志纳入提交。
+
+**实际时间线（Asia/Shanghai）**：2026-12-03 09:36–09:45 完成 P4 全套自动回归、CLI/资源/索引复核、英文真实冒烟与40题旧评测复跑，并更新路线文档和导航。
+
+**P4之后唯一恢复动作**：恢复P3生成输出契约问题；使用不按结果筛选的至少10道中文原问重跑真实链路并逐条检查直接支持，再完成独立人工事实抽查。不得修改冻结引用规则、自动修答案或把中间v3结果充作验收通过。
 
 ### STEP2 文件变更记录（本阶段）
 

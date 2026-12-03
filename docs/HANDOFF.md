@@ -1,6 +1,6 @@
 # 跨会话交接
 
-当前恢复入口为本文末尾“STEP2-P3 当前唯一交接”；此前章节保留历史状态。
+当前恢复入口为本文末尾“STEP2-P4 当前交接”；此前章节保留历史状态。
 
 ## 当前仓库状态
 
@@ -290,4 +290,34 @@ git ls-remote --heads origin step1/dataset-optimization
 - P3未完成检查点提交：`3218709250e29632d8e3dc20bcb6f80b60fa17e2`，提交时间`2026-12-01T10:06:25+08:00`，已推送`origin/step2/crosslingual-rag`。
 - `git push -u origin step2/crosslingual-rag`和`git fetch origin step2/crosslingual-rag`退出0；`git rev-parse HEAD`、`git rev-parse origin/step2/crosslingual-rag`、`git ls-remote --heads origin step2/crosslingual-rag`均为`3218709250e29632d8e3dc20bcb6f80b60fa17e2`。
 - 本次同步核验文档写入时HEAD/最近实际核验提交为上述完整hash；包含本条的文档提交自身hash提交后用`git rev-parse HEAD`取得并再次推送/核验，不在内容自引用。
-- 当前阶段仍是P3未通过检查点，P4未关闭；唯一下一步沿用上节P3生成输出契约恢复动作。工作区只保留原有未跟踪`install.sh`；没有未推送的失败代码或被丢弃的用户文件。
+- 当时阶段为P3未通过检查点；后续P4审计状态见本文末尾。工作区保护文件均保留。
+
+## STEP2-P4 当前交接：交付审计已完成（2026-12-03）
+
+### 分支、HEAD 与工作区
+
+- 分支：`step2/crosslingual-rag`，跟踪 `origin/step2/crosslingual-rag`。
+- P4文档写入时HEAD/最近已核验提交：`b6b9bc9d9081bd0bf9dc9a4363f5f5b40b138df5`。P4审计提交及其后远端核验结果将在提交后追加；不在文档中自引用。
+- 开始时工作区有未跟踪的 `D:answers.md` 和受保护的 `install.sh`。二者均未改动、未暂存、未提交。
+
+### P4完成内容
+
+- `docs/CROSSLINGUAL_RAG.md`：补充资源/索引复核、英文路径回归命令、实际数字及P3/整体验收限制。
+- `README.md`、`docs/README.md`：标示P4交付审计完成，同时标示STEP2整体验收未通过。
+- `docs/PROGRESS.md`、`docs/HANDOFF.md`、`docs/COMMIT_LOG.md`：记录验证、文件用途、时间线和P3唯一恢复动作。
+- `scripts/README.md`、`data/annotations/README.md` 已含P3在线/离线边界和CLI用途，审计确认与当前实现一致，无需改写。
+
+### 本次验证结果
+
+- `.venv/bin/python -m pytest -q`：`223 passed in 65.64s`；`.venv/bin/python -m compileall -q src scripts`：通过。
+- 10个用户CLI入口的 `--help` 均通过。`validate_raw_data.py` 是数据校验辅助脚本，不作为CLI入口。
+- `check_crosslingual_resources.py` 对两固定revision完成上游身份和所有本地权重文件大小/SHA-256检查，退出0。
+- 新进程重新加载5748×1024跨语言索引，校验快照、revision、索引文件哈希；加载Qwen3后实际CUDA编码查询，返回1×1024向量，Top-3包含CWE-89 description。
+- 英文12题普通问答及新进程重载通过，支持段入池4/12、两策略选中3/12；40题旧检索 Recall@20/50/100=`.275/.438/.500`；旧筛选评测 Recall@20=`.275`、Top-K/MMR Recall@5均`.200`、40/40平局、池余弦`.857`。这些题集未经人工复核，结果只是探索性诊断。
+- `git diff --check` 通过。真实模型/索引/结果均留在本地忽略目录，没有加入提交。
+
+### 状态与唯一下一步
+
+P4交付审计完成。P3仍未通过：当前中文输出版本10/10引用门禁失败，独立人工抽查未完成；因此STEP2整体仍未验收。
+
+**唯一下一步：恢复P3输出契约问题，对至少10道不按结果筛选的中文原问重新运行真实链路，逐条检查引用是否直接支持陈述，再完成独立人工事实抽查。** 不得放宽冻结规则、静默修答案或用中间版本替代当前失败结果。

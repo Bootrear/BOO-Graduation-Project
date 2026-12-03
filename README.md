@@ -56,7 +56,7 @@ python -m venv .venv
 
 当前没有 Web/API 服务。增强模式、自动更新、正式 120 题（开发 80/测试 40）、开发集调优、独立人工质量复核和正式实验属于后续范围。
 
-## STEP2 中文跨语言路线（未通过完整验收）
+## STEP2 中文跨语言路线（P4交付审计完成，完整验收未通过）
 
 新增独立路径：中文/英文原问 → Qwen3-Embedding-0.6B 余弦检索 → 共享 MMR → Qwen2.5-7B-Instruct 中文回答 → 确定性引用检查。在线不调用翻译器，英文抽取路径保留。资源、建库、查询、评测和当前失败记录见 [STEP2 路线说明](docs/CROSSLINGUAL_RAG.md)。
 
@@ -64,6 +64,6 @@ python -m venv .venv
 .venv/bin/python scripts/query_crosslingual.py --question '用户控制的文件名如何影响文件系统操作？' --device cuda --output outputs/crosslingual-query-new
 ```
 
-输出 `per_question.jsonl` 和中文答案/英文原文并排的 `answers.md`。引用检查失败返回1并保存原始回答。P1中英等价性0.9371；P2没有支持MMR正向显著优势；P3已真实运行10题，但当前prompt的10/10均未通过引用检查，尚未独立人工抽查，**STEP2整体未验收**。所有probe结果仅探索性。
+输出 `per_question.jsonl` 和中文答案/英文原文并排的 `answers.md`。引用检查失败返回1并保存原始回答。P1中英等价性0.9371；P2没有支持MMR正向显著优势；P3已真实运行10题，但当前prompt的10/10均未通过引用检查，尚未独立人工抽查。P4文档和英文旧路径审计完成，**STEP2整体仍未验收**。所有probe结果仅探索性。
 
 [文档导航](docs/README.md) · [部署](docs/DEPLOYMENT.md) · [验收](docs/ACCEPTANCE.md) · [进度与时间线](docs/PROGRESS.md) · [开题报告](docs/开题报告_整理版.md) · [贡献边界](CONTRIBUTIONS.md)
