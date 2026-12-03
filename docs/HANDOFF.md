@@ -347,4 +347,4 @@ P4交付审计完成。P3仍未通过：当前中文输出版本10/10引用门�
 - 划分说明修正提交 `9bb00792d133ab6d4a1fc1afcd786dc1cb2211c6` 已推送，dev/test修订后本地 HEAD、跟踪分支和 `ls-remote` 三值一致。
 - P3仍是STEP2唯一需要恢复的实施阶段：按前述下一步修复引用/支持门禁并完成人工抽查。
 
-本轮更新记录：用户确认dev 160对/test 40对及四类题型配额。修改正式评测集README、目录导航、PROGRESS和HANDOFF，说明validation样例为旧格式遗留并将早期120对方案标为历史。验证 `git diff --check` 通过；未运行模型评估。写入时HEAD/最近远端核验提交为 `a9b23c3098537a43f7480586b01687fa0254526b`；本轮提交自身哈希待提交后记录并再次推送核验。
+本轮更新记录：用户确认dev 160对/test 40对及四类题型配额。修改正式评测集README、目录导航、PROGRESS和HANDOFF，说明validation样例为旧格式遗留并将早期120对方案标为历史。验证 `git diff --check` 通过；未运行模型评估。写入时HEAD/最近远端核验提交为 `a9b23c3098537a43f7480586b01687fa0254526b`。方案提交 `7684bc4254662f49e1eadb5a27ff39ff831ae4a5` 已推送；push/fetch后本地HEAD、`origin/step2/crosslingual-rag` 与 `git ls-remote` 三值一致。当前这条核验记录所在提交待创建后再推送核验。

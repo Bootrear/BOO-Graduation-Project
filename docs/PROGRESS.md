@@ -278,7 +278,7 @@ P3的输出/引用门禁未通过且独立人工抽查未完成；无硬件或�
 
 更新文件：`data/annotations/formal-crosslingual-v1/README.md` 与 `data/annotations/README.md`。说明正式规划为200个问题对、400条语言记录；列出四类配额、13个来源方向分层抽样、同CWE/相似题分组防泄漏、融合题子问题标注、近域/远域拒答标签和分项评估方法。现有三个 `.sample.jsonl` 仍只是未复核probe格式样例；其中validation文件名仅为旧格式遗留。正式题集尚未创建。运行 `git diff --check`；未运行模型评估。该规划不改变 P3 的待恢复状态或 STEP2 门禁。
 
-文件清单：正式评测集README记录完整配额、题目筛选/标注、双语配对、防泄漏和评估方法；`data/annotations/README.md`更新导航；`docs/PROGRESS.md`和`docs/HANDOFF.md`同步当前方案，并把早期120对说明标为历史。验证为 `git diff --check` 通过；未运行模型评估。实际时间线（Asia/Shanghai）：2026-12-03 10:52–10:58，按用户确认修订文档并核对旧方案/样例文件名的一致性。
+文件清单：正式评测集README记录完整配额、题目筛选/标注、双语配对、防泄漏和评估方法；`data/annotations/README.md`更新导航；`docs/PROGRESS.md`和`docs/HANDOFF.md`同步当前方案，并把早期120对说明标为历史；`docs/COMMIT_LOG.md`登记提交。验证为 `git diff --check` 通过；未运行模型评估。实际时间线（Asia/Shanghai）：2026-12-03 10:52–10:58，按用户确认修订文档并核对旧方案/样例文件名的一致性；10:58方案提交`7684bc4254662f49e1eadb5a27ff39ff831ae4a5`推送后，HEAD、跟踪分支与`ls-remote`三值核验一致。
 
 ### STEP2 文件变更记录（本阶段）
 
