@@ -331,7 +331,8 @@ P4交付审计完成。P3仍未通过：当前中文输出版本10/10引用门�
 ## 跨语言评测集说明样例（2026-12-03补充）
 
 - 当前项目的正式评测规模沿用既定目标：120个语义问题对，开发80对、冻结test 40对；每对各一条英文和中文记录。当前不微调模型，不需要train集；validation是可选的dev子集。
-- 目录 `data/annotations/formal-crosslingual-v1/` 新增 schema 说明及development/validation/test三份中英配对 `.sample.jsonl`。样例基于未复核 probe 草稿，标记 `sample_only=true`，不构成正式数据。
+- 目录 `data/annotations/formal-crosslingual-v1/` 新增 schema 说明及development/validation/test三份中英配对 `.sample.jsonl`。样例基于未复核 probe 草稿，标记 `sample_only=true`，不构成正式数据。用户澄清不做微调后，样例已去掉train命名；dev为主推荐，validation为可选子集。
 - 本补充写入时HEAD为 `241890fc8ca946b2096b45c250f1fa50a8858ab3`。格式检查和 `git diff --check` 通过；没有新增或运行模型评估。
 - 样例文件提交 `d67016b7b00f73486357a147be0b323a2a03a1f6` 已推送；push/fetch后 `git rev-parse HEAD`、`git rev-parse origin/step2/crosslingual-rag`、`git ls-remote --heads origin step2/crosslingual-rag` 三值一致。
+- 划分说明修正提交 `9bb00792d133ab6d4a1fc1afcd786dc1cb2211c6` 已推送，dev/test修订后本地 HEAD、跟踪分支和 `ls-remote` 三值一致。
 - P3仍是STEP2唯一需要恢复的实施阶段：按前述下一步修复引用/支持门禁并完成人工抽查。

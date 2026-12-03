@@ -276,7 +276,7 @@ P3的输出/引用门禁未通过且独立人工抽查未完成；无硬件或�
 
 按现有正式数据目标整理 120 个语义问题对的中英平行数据建议：开发 80 对、冻结 test 40 对；每对中英各一条。当前使用固定预训练模型、不做微调，因此不需要传统 train 集；validation 仅作为可选的开发集子集。新增目录只提供说明和格式样例，不代表正式数据已制作。
 
-新增文件：`data/annotations/formal-crosslingual-v1/README.md` 与 `development.sample.jsonl`、`validation.sample.jsonl`、`test.sample.jsonl`；`data/annotations/README.md` 增加导航。每个样例文件包含一个 en/zh 配对问题；来源内容沿用未复核 probe 草稿，均标记 `sample_only=true`，不能用于训练、调参或报告结果。使用 JSONL 结构检查确认三份文件各有一对中英记录、语言字段/划分正确、reviewer 为空；`git diff --check` 通过。提交`d67016b7b00f73486357a147be0b323a2a03a1f6`已推送且远端三值核验一致。用户澄清当前不做微调后，目录已更正为dev/test主划分，不再要求train；validation作为可选dev子集。格式检查确认三份样例各有en/zh配对且split字段正确。该材料不改变 P3 的待恢复状态或 STEP2 门禁。
+新增文件：`data/annotations/formal-crosslingual-v1/README.md` 与 `development.sample.jsonl`、`validation.sample.jsonl`、`test.sample.jsonl`；`data/annotations/README.md` 增加导航。每个样例文件包含一个 en/zh 配对问题；来源内容沿用未复核 probe 草稿，均标记 `sample_only=true`，不能用于训练、调参或报告结果。使用 JSONL 结构检查确认三份文件各有一对中英记录、语言字段/划分正确、reviewer 为空；`git diff --check` 通过。初始样例提交`d67016b7b00f73486357a147be0b323a2a03a1f6`及根据“不做微调”澄清dev/test划分的修正提交`9bb00792d133ab6d4a1fc1afcd786dc1cb2211c6`均已推送且远端三值核验一致；validation仅作为可选dev子集。格式检查确认三份样例各有en/zh配对且split字段正确。该材料不改变 P3 的待恢复状态或 STEP2 门禁。
 
 ### STEP2 文件变更记录（本阶段）
 
