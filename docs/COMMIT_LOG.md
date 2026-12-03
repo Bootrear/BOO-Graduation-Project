@@ -36,4 +36,5 @@
 | 23 | 2026-12-01T10:06:25 | checkpoint(STEP2-P3): incomplete - citation gate failed | 新增独立原问Qwen检索/共享MMR/本地Qwen中文生成CLI、确定性逐句引用检查及原文并排输出；上游LFS/Git文件核验与有限重试；全套223项测试通过，英文12题/40题真实回归复现；同10题三次真实生成，当前prompt引用门禁10/10失败，独立人工抽查未完成，停止扩展并记录恢复。未提交模型、索引或outputs。 | `3218709` |
 | 24 | 2026-12-01T10:08:09 | docs(step2): record P3 checkpoint remote verification | 登记P3未通过检查点`3218709`已推送，本地/跟踪/ls-remote三值一致；记录223项测试、英文真实回归、当前引用失败和人工抽查缺口，不标记P3/P4或整体完成。 | 见下 |
 | 25 | 2026-12-03T09:44:00+08:00 | docs(step2): complete P4 delivery audit | 更新跨语言路线、README、进度和交接；全套223项通过，固定模型资源与5748×1024索引核验，新进程Qwen3查询及英文12题/40题旧路径回归通过。P3引用门禁失败与STEP2整体验收未通过状态继续保留。 | `3b044dc` |
-| 26 | 2026-12-03T09:58:00+08:00 | docs(step2): add bilingual dataset schema samples | 新增正式评测数据划分建议与中英配对 JSONL 样例；采用120个语义问题对，开发80对内分train60/validation20，冻结test40，每对语言1:1。样例复用未复核probe并标记sample_only，不作为正式数据。 | `d67016b` |
+| 26 | 2026-12-03T09:58:00+08:00 | docs(step2): add bilingual dataset schema samples | 新增正式评测数据划分建议与中英配对 JSONL 样例；采用120个语义问题对，开发80对、冻结test40；当前不微调，validation可作为开发集子集选用，每对语言1:1。样例复用未复核probe并标记sample_only，不作为正式数据。 | `d67016b` |
+| 27 | 2026-12-03T10:08:00+08:00 | docs(step2): clarify dev and test dataset split | 根据“不做模型微调”的项目范围，将数据集主划分修正为dev80/test40，不再称train；validation保留为可选dev子集。将train样例改名为development并更新说明、HANDOFF和PROGRESS。 | 待提交 |

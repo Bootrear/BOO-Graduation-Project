@@ -45,4 +45,4 @@ MMR 能否赢 Reader Top-K"，再决定是否值得投入正式 120 题。它 `s
 
 ## STEP2 正式双语评测数据准备
 
-[formal-crosslingual-v1](formal-crosslingual-v1/README.md) 说明 120 个语义问题对（开发80、冻结测试40）、开发集内 train/validation 划分、中英逐对平衡、JSONL字段契约及检索/生成评估方法。目录中的 `.sample.jsonl` 只示范格式，复用未复核 probe 草稿并标记 `sample_only=true`，不是正式数据。
+[formal-crosslingual-v1](formal-crosslingual-v1/README.md) 说明 120 个语义问题对（开发80、冻结测试40）、无需微调时的 dev/test 用法、可选 validation 子集、中英逐对平衡、JSONL字段契约及检索/生成评估方法。目录中的 `.sample.jsonl` 只示范格式，复用未复核 probe 草稿并标记 `sample_only=true`，不是正式数据。
