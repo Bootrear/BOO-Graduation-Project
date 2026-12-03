@@ -40,4 +40,5 @@
 | 27 | 2026-12-03T10:08:00+08:00 | docs(step2): clarify dev and test dataset split | 根据“不做模型微调”的项目范围，将数据集主划分修正为dev80/test40，不再称train；validation保留为可选dev子集。将train样例改名为development并更新说明、HANDOFF和PROGRESS。 | `9bb0079` |
 | 28 | 2026-12-03T10:58:05+08:00 | docs(step2): revise bilingual evaluation dataset plan | 按用户确认更新为dev160/test40及四类题型配额，补充13方向筛选、融合题/拒答标注和评估方案；解释validation样例为旧格式遗留，并将旧120对方案标为历史。 | `7684bc4` |
 | 29 | 2026-12-03T10:59:17+08:00 | docs(step2): verify bilingual dataset plan push | 记录方案提交`7684bc4`已推送；fetch后本地HEAD、远端跟踪分支及`ls-remote`哈希均为`7684bc4254662f49e1eadb5a27ff39ff831ae4a5`。 | 见下 |
-| 30 | 2026-12-03T11:00:36+08:00 | docs(step2): finalize dataset plan handoff | 更新交接/进度文档，记录核验提交`2a61076`已推送并完成远端三值确认。 | 见下 |
+| 30 | 2026-12-03T11:01:19+08:00 | docs(step2): finalize dataset plan handoff | 更新交接/进度文档，记录核验提交`2a61076`已推送并完成远端三值确认。 | `f0ab7e3` |
+| 31 | 2026-12-03T11:03:00+08:00 | docs(step2): record final dataset plan verification | 记录交接收尾提交`f0ab7e3`已推送；本地HEAD、远端跟踪分支及`ls-remote`哈希一致。 | 见下 |
