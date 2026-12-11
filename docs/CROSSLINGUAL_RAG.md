@@ -30,6 +30,36 @@
 
 2026-12-01 实测：RTX 4090 24GB，Python 3.12.11、torch 2.9.1+cu128、transformers 4.57.1。Qwen3 6 个、Qwen2.5 11 个运行文件通过上游 LFS/Git 核对；两个真实模型 state dict 精确加载，索引重新加载通过。无需新增推理依赖，`requirements-inference.txt` 保持冻结。2026-12-03 P4 复验时，两个固定 revision 的全部本地 LFS 权重文件仍与上游大小和 SHA-256 一致；5748×1024 索引哈希/快照/revision 校验及重载通过，Qwen3 CUDA 查询真实输出 1024 维向量。
 
+### 2026-12-11：在现有 Conda 环境恢复数据与索引
+
+本次机器的依赖安装在 `/usr/local/miniconda3/envs/py312/bin/python`：torch 2.9.1+cu128、transformers 4.57.1、tokenizers 0.22.2、numpy 2.5.4、huggingface_hub 0.36.2；RTX 4090/CUDA 可用。项目 `.venv` 隔离且缺少这些推理依赖，不能混用两个 Python。下面使用已有 Conda 环境和 `PYTHONPATH=src`，无需重复安装依赖。
+
+仓库根目录执行以下命令；两个输出目录必须尚不存在。固定 CWE 4.20 ZIP 已在本地，其 SHA-256 与部署指南一致，因此复用文件。若文件缺失，先按部署指南下载并核对 SHA-256。没有可靠下载收据，本次不传 `--receipt`，保留 `acquired_at=null`、`acquired_at_basis=unknown`。
+
+```bash
+# 固定快照的分段依赖 DPR 分词器；此命令只获取配置/分词器，不下载 DPR 权重。
+PYTHONPATH=src /usr/local/miniconda3/envs/py312/bin/python scripts/fetch_dpr_resources.py
+PYTHONPATH=src /usr/local/miniconda3/envs/py312/bin/python scripts/preprocess_cwe.py \
+  --raw data/raw/cwe/cwec_v4.20.xml.zip --output data/processed/cwe-v1
+PYTHONPATH=src /usr/local/miniconda3/envs/py312/bin/python scripts/build_crosslingual_index.py \
+  --snapshot data/processed/cwe-v1 \
+  --model-dir models/crosslingual/Qwen--Qwen3-Embedding-0.6B/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3 \
+  --config configs/crosslingual-models.v2.json \
+  --output data/processed/crosslingual-index-v2-final --device cuda --batch-size 16
+```
+
+实测：969 条 CWE、5454 个来源单元、5748 段；快照 ID 与上表一致，`passages.jsonl` SHA-256 为 `a20e52c87054121dcfe3dfbf78f5399df3deb2d5c638e747f145facc82c71525`，与原冻结语料字节一致。索引为 5748×1024 float32 原始向量、零段落截断，向量 SHA-256 与上表历史索引完全一致。新进程通过快照、文件哈希、全部段落及 ID 顺序对齐校验。
+
+真实查询命令（再次运行时换一个尚不存在的输出目录）：
+
+```bash
+PYTHONPATH=src /usr/local/miniconda3/envs/py312/bin/python scripts/query_crosslingual.py \
+  --question 'SQL注入的定义是什么？' --language zh --device cuda \
+  --output outputs/cwe-index-restore-20261211/sql-query
+```
+
+两模型上游身份校验、加载、20 候选检索、5 段 MMR 和中文生成完成；Top-3 包含 CWE-89 description。退出码 1、`citation_validation_failed`：5 句中 4 句的引用范围及词面检查通过，末句“现有资料无法确认”无引用。资源恢复完成不等于 P3 引用/语义验收通过；本轮未改代码、参数、prompt 或校验规则。校验记录和原始回答保存在忽略目录 `outputs/cwe-index-restore-20261211/`，用户先前的 `outputs/manual-test-1/` 保留。
+
 ## 查询与输出
 
 单题：

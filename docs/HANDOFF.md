@@ -1,6 +1,6 @@
 # 跨会话交接
 
-当前恢复入口为本文末尾“STEP2-P4 当前交接”；此前章节保留历史状态。
+当前本机资源状态见本文末尾“2026-12-11 本机 CWE 与跨语言索引恢复”；后续 P3 输出契约工作仍遵循“STEP2-P4 当前交接”的未通过边界。此前章节保留历史状态。
 
 ## 当前仓库状态
 
@@ -348,3 +348,15 @@ P4交付审计完成。P3仍未通过：当前中文输出版本10/10引用门�
 - P3仍是STEP2唯一需要恢复的实施阶段：按前述下一步修复引用/支持门禁并完成人工抽查。
 
 本轮更新记录：用户确认dev 160对/test 40对及四类题型配额。修改正式评测集README、目录导航、PROGRESS和HANDOFF，说明validation样例为旧格式遗留并将早期120对方案标为历史。验证 `git diff --check` 通过；未运行模型评估。写入时HEAD/最近远端核验提交为 `a9b23c3098537a43f7480586b01687fa0254526b`。方案提交 `7684bc4254662f49e1eadb5a27ff39ff831ae4a5` 已推送；随后更新交接核验记录的提交 `2a6107664774b2442406dd1d0801d43207deca11` 也已推送，push/fetch后本地HEAD、`origin/step2/crosslingual-rag` 与 `git ls-remote` 三值均为该哈希。
+
+## 2026-12-11 本机 CWE 与跨语言索引恢复
+
+- **本轮目标**：用户要求按文档补齐本机 CWE 数据及 STEP2 索引；恢复完成，不扩展 P3 prompt/引用修复。
+- **分支与提交**：`step2/crosslingual-rag`。本记录写入前 HEAD/跟踪分支为 `066095a5ba216c3bd32b4dc847373942d51a582b`，本轮 `git ls-remote --heads origin step2/crosslingual-rag` 核验相同。包含此记录的提交自身哈希在提交后用 `git rev-parse HEAD` 读取并核验远端。
+- **运行环境**：`/usr/local/miniconda3/envs/py312/bin/python`，以 `PYTHONPATH=src` 导入本项目；torch 2.9.1+cu128、transformers 4.57.1、tokenizers 0.22.2、numpy 2.5.4，RTX 4090/CUDA 可用。`.venv` 缺推理依赖且隔离，不能直接用 `.venv/bin/python` 执行查询；本轮未修改两个环境。
+- **资源结果**：现有 CWE 4.20 ZIP 哈希通过；`fetch_dpr_resources.py` 获取三角色各 4 个配置/分词器文件，未获取 DPR 权重；`preprocess_cwe.py --raw data/raw/cwe/cwec_v4.20.xml.zip --output data/processed/cwe-v1` 退出 0，5748 段、冻结 snapshot ID/语料 SHA-256 完全一致。无可靠收据，acquired_at 保持 null/unknown。
+- **建库结果**：`build_crosslingual_index.py` 按路线文档使用固定 Qwen3、CUDA、batch-size=16 输出 `data/processed/crosslingual-index-v2-final`；退出 0，5748×1024、0 截断、向量 SHA-256 与历史完全一致。新进程校验 `load_snapshot/load_index`、所有段落内容、ID 顺序、文件哈希和模型 revision 通过；详细 JSON 在 `outputs/cwe-index-restore-20261211/`。
+- **单题结果**：`query_crosslingual.py --question 'SQL注入的定义是什么？' --language zh --device cuda --output outputs/cwe-index-restore-20261211/sql-query` 完成检索、MMR、生成及校验，Top-3 包含 CWE-89 description；退出 1 的原因是末句无引用，状态 `citation_validation_failed`，不是资源缺失。5 句中 4 句的编号范围/词面检查通过。原始回答及所有失败记录保留，不改写答案、不放宽门禁，P3 仍未通过。
+- **变更与验证**：仅修改路线文档、PROGRESS/HANDOFF/COMMIT_LOG；数据/分词器/索引/输出在忽略目录，`install.sh` 及源码/配置不变。没有重跑全套单元测试；使用实际资源复现、字节校验和单题运行验证，`git diff --check` 通过。
+- **实际时间线（Asia/Shanghai）**：2026-12-11 15:59–16:01:40 完成资源校验、预处理、CUDA 建库、新进程重载和真实单题。原先 `outputs/manual-test-1/` 是用户已有失败记录，保留不动；再次查询须换新输出目录。
+- **下一步**：本次补资源任务已完成。后续开发恢复仍为 P3 输出契约问题：定位末句缺引等现象，按已有规则完成至少 10 道无结果筛选的中文问题复验及独立人工核查；不得把本次资源恢复称为 P3 整体验收通过。

@@ -42,3 +42,4 @@
 | 29 | 2026-12-03T10:59:17+08:00 | docs(step2): verify bilingual dataset plan push | 记录方案提交`7684bc4`已推送；fetch后本地HEAD、远端跟踪分支及`ls-remote`哈希均为`7684bc4254662f49e1eadb5a27ff39ff831ae4a5`。 | 见下 |
 | 30 | 2026-12-03T11:01:19+08:00 | docs(step2): finalize dataset plan handoff | 更新交接/进度文档，记录核验提交`2a61076`已推送并完成远端三值确认。 | `f0ab7e3` |
 | 31 | 2026-12-03T11:03:00+08:00 | docs(step2): record final dataset plan verification | 记录交接收尾提交`f0ab7e3`已推送；本地HEAD、远端跟踪分支及`ls-remote`哈希一致。 | 见下 |
+| 32 | 2026-12-11（北京时间；具体提交时刻见 Git） | docs(step2): document restored CWE snapshot and Qwen index | 记录现有 Conda py312 环境恢复 5748 段固定 CWE 快照及 5748×1024 Qwen3 索引；语料/向量哈希与历史一致，新进程重载通过，单题真实推理完成但末句无引用。仅提交文档，不提交资源。 | 提交后以 git rev-parse HEAD 获取 |

@@ -1,6 +1,9 @@
 # 第一阶段基线进度
 
 总体状态：**P00–P10 代码与技术验收完成；答案质量不足、尚未校准。**
+
+最新本机资源复验：2026-12-11 按用户要求恢复 CWE 4.20 快照及 Qwen3 跨语言索引，语料/向量哈希与历史冻结产物完全一致，真实单题检索和生成已运行。运行环境为 Conda `py312`，不是缺推理依赖的 `.venv`；详见本文末尾。P3 引用门禁仍未通过。
+
 当前阶段：原 P00–P10 / R01 完成；STEP2-P4 交付审计完成，STEP2-P3 仍为未通过引用门禁的可运行检查点，因此 STEP2 整体验收未通过（见本文 STEP2 节）。
 时间使用 Asia/Shanghai（UTC+08:00）；历史时间不补造。下方时间线中的“未实现/待验证”为该阶段当时状态。
 
@@ -336,3 +339,13 @@ P3的输出/引用门禁未通过且独立人工抽查未完成；无硬件或�
 - 2026-12-01T10:05:27+08:00：最终223项测试通过；compileall/diff-check和新旧9入口help通过；原12题+重载、旧40题筛选/纯检索实测退出0并复现历史指标，23保护文件hash不变。完成10条Codex原文核对并标明非独立人工审核；P3引用门禁仍失败，停止扩展，准备checkpoint提交推送。
 
 - 2026-12-01T10:08:09+08:00：P3未完成检查点`3218709250e29632d8e3dc20bcb6f80b60fa17e2`已推送至origin/step2/crosslingual-rag，fetch后HEAD/跟踪/ls-remote三值一致；本次文档补记核验，当前整体仍未验收。
+
+## 2026-12-11：按用户要求恢复本机 CWE 与跨语言索引
+
+- **完成且验证通过**：复用本地 CWE 4.20 ZIP，SHA-256 `3976f599e5e5200219a3108bb896d06e2a88fbb293369e1883cb423a5e9d7d50`；获取固定 DPR 分词器后用现有预处理脚本生成 `data/processed/cwe-v1`。969 条、5454 来源单元、5748 段，快照 ID `cwe:88e4eab3cc54f16611040a0e528d7a128253426e90ee5054327fd28449fee393`，语料 SHA-256 `a20e52c87054121dcfe3dfbf78f5399df3deb2d5c638e747f145facc82c71525`，均与历史冻结值一致。
+- **真实索引验证**：按文档 batch-size=16、CUDA 构建 `data/processed/crosslingual-index-v2-final`；5748×1024 float32、0 截断；向量 SHA-256 `734393d803ed2a31de8c39a17f09e69b61462191d34d27009e3337f39c8b9fa2` 与历史一致。新进程加载验证哈希、快照、模型 revision、5748 条记录及 ID 顺序，全部通过。
+- **真实查询与限制**：`SQL注入的定义是什么？` 完成两模型上游身份校验/加载、20 候选召回、5 段 MMR 与生成，Top-3 包含 CWE-89 description。输出 `outputs/cwe-index-restore-20261211/sql-query`；退出 1，`citation_validation_failed`：5 句中末句“现有资料无法确认”无引用，其余 4 句引用范围/词面检查通过。数据/索引缺失已解决；本轮不是 P3 修复或至少 10 题验收，独立人工复核未完成。
+- **环境与命令**：使用 `PYTHONPATH=src /usr/local/miniconda3/envs/py312/bin/python`；torch 2.9.1+cu128、transformers 4.57.1、tokenizers 0.22.2、numpy 2.5.4。执行 `fetch_dpr_resources.py`（无 `--weights`）、`preprocess_cwe.py`、`build_crosslingual_index.py`、`query_crosslingual.py`，完整参数见 `CROSSLINGUAL_RAG.md` 新增恢复节。没有改动 `.venv`，没有重装已有依赖。
+- **文件清单**：`docs/CROSSLINGUAL_RAG.md` 补充现有 Conda 环境的复现命令及实际结果；本进度、`docs/HANDOFF.md`、`docs/COMMIT_LOG.md` 记录恢复状态。新增数据、分词器、索引和校验 JSON 均被忽略，不提交；源码/配置、`install.sh`、用户先前 `outputs/manual-test-1/` 保留。
+- **验证边界**：本轮未改工程代码，因此以固定字节哈希、新进程重载和真实查询验证资源恢复，未重跑全套单元测试。源码/配置及保护文件 SHA-256 复核不变，`git diff --check` 通过。
+- **实际时间线（Asia/Shanghai）**：2026-12-11 15:59 核对环境、现有 ZIP 和固定资源；16:00 完成预处理，16:00:47 写入索引；16:01 完成新进程重载，16:01:40 单题生成/引用校验结束。本轮资源恢复完成；后续 P3 输出契约问题仍按既有未通过状态处理。
